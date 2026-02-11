@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kickoff Brief Generator — Agency Owner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100">
+  <div class="max-w-5xl mx-auto px-4 py-10">
+    <header class="mb-8">
+      <h1 class="text-3xl md:text-4xl font-semibold">Kickoff Brief Generator</h1>
+      <p class="text-slate-300 mt-2">Turn messy client info into a one‑page onboarding brief you can send in 60 seconds.</p>
+    </header>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <section class="bg-slate-900/70 border border-slate-800 rounded-xl p-5">
+        <h2 class="text-lg font-semibold mb-4">Client intake</h2>
+        <form id="intakeForm" class="space-y-4">
+          <div>
+            <label class="text-sm text-slate-300">Client name *</label>
+            <input id="clientName" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2" placeholder="Acme Co." required />
+          </div>
+          <div>
+            <label class="text-sm text-slate-300">Business type</label>
+            <input id="businessType" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2" placeholder="B2B SaaS / Local service / DTC" />
+          </div>
+          <div>
+            <label class="text-sm text-slate-300">Primary goals *</label>
+            <textarea id="goals" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2" rows="3" placeholder="Lead gen, improve conversion, launch new site" required></textarea>
+          </div>
+          <div>
+            <label class="text-sm text-slate-300">Target audience</label>
+            <input id="audience" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2" placeholder="Persona + geography" />
+          </div>
+          <div>
+            <label class="text-sm text-slate-300">Deliverables *</label>
+            <textarea id="deliverables" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2" rows="3" placeholder="Landing page, ad creatives, email sequence" required></textarea>
+          </div>
+          <div>
+            <label class="text-sm text-slate-300">Assets needed from client</label>
+            <input id="assets" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2" placeholder="Logos, copy, product photos" />
+          </div>
+          <div class="grid md:grid-cols-2 gap-3">
+            <div>
+              <label class="text-sm text-slate-300">Timeline *</label>
+              <input id="timeline" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2" placeholder="4 weeks, launch by May 20" required />
+            </div>
+            <div>
+              <label class="text-sm text-slate-300">Budget range</label>
+              <input id="budget" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2" placeholder="$5k–$10k" />
+            </div>
+          </div>
+          <div>
+            <label class="text-sm text-slate-300">Decision makers / reviewers</label>
+            <input id="stakeholders" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2" placeholder="CEO, Marketing Lead" />
+          </div>
+          <div>
+            <label class="text-sm text-slate-300">Constraints / non‑negotiables</label>
+            <textarea id="constraints" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2" rows="2" placeholder="Brand guidelines, legal review" ></textarea>
+          </div>
+          <div>
+            <label class="text-sm text-slate-300">Success metrics</label>
+            <input id="metrics" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2" placeholder="Increase demo bookings by 20%" />
+          </div>
+          <div>
+            <label class="text-sm text-slate-300">Comms cadence</label>
+            <input id="cadence" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2" placeholder="Weekly check‑in every Tuesday" />
+          </div>
+          <div class="flex items-center gap-3">
+            <button class="bg-indigo-500 hover:bg-indigo-400 text-white px-4 py-2 rounded-lg" type="submit">Generate brief</button>
+            <button id="resetBtn" class="text-slate-300 hover:text-white" type="button">Reset</button>
+          </div>
+          <p id="errorMsg" class="text-red-400 text-sm hidden">Fill the required fields marked with *.</p>
+        </form>
+      </section>
+
+      <section class="bg-slate-900/70 border border-slate-800 rounded-xl p-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold">Kickoff brief</h2>
+          <div class="flex gap-2">
+            <button id="copyBtn" class="text-sm bg-slate-800 px-3 py-1 rounded-lg">Copy</button>
+            <button id="downloadBtn" class="text-sm bg-slate-800 px-3 py-1 rounded-lg">Download</button>
+          </div>
+        </div>
+        <textarea id="output" class="mt-4 w-full h-[420px] rounded-lg bg-slate-950 border border-slate-800 p-3 text-sm" placeholder="Your brief will appear here..." readonly></textarea>
+        <p class="text-slate-400 text-xs mt-2">Failure path handled: required fields missing triggers a clear error message.</p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('intakeForm');
+    const errorMsg = document.getElementById('errorMsg');
+    const output = document.getElementById('output');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const fields = [
+      'clientName','businessType','goals','audience','deliverables','assets','timeline','budget','stakeholders','constraints','metrics','cadence'
+    ];
+
+    function getValue(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function buildBrief(data) {
+      return `CLIENT KICKOFF BRIEF\n\n` +
+        `Client: ${data.clientName}\n` +
+        `Business Type: ${data.businessType || '—'}\n` +
+        `Target Audience: ${data.audience || '—'}\n\n` +
+        `Goals\n- ${data.goals}\n\n` +
+        `Deliverables (Scope Lock)\n- ${data.deliverables}\n\n` +
+        `Assets Needed From Client\n- ${data.assets || '—'}\n\n` +
+        `Timeline\n- ${data.timeline}\n\n` +
+        `Budget Range\n- ${data.budget || '—'}\n\n` +
+        `Decision Makers / Reviewers\n- ${data.stakeholders || '—'}\n\n` +
+        `Constraints / Non‑Negotiables\n- ${data.constraints || '—'}\n\n` +
+        `Success Metrics\n- ${data.metrics || '—'}\n\n` +
+        `Communication Cadence\n- ${data.cadence || '—'}\n\n` +
+        `NEXT STEPS\n1) Client confirms deliverables and timeline\n2) Agency sends formal proposal / contract\n3) Kickoff call scheduled\n`;
+    }
+
+    function loadFromStorage() {
+      const saved = localStorage.getItem('kickoffBrief');
+      if (saved) output.value = saved;
+      fields.forEach(id => {
+        const v = localStorage.getItem(`kickoff_${id}`);
+        if (v) document.getElementById(id).value = v;
+      });
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const required = ['clientName','goals','deliverables','timeline'];
+      const missing = required.some(id => !getValue(id));
+      if (missing) {
+        errorMsg.classList.remove('hidden');
+        return;
+      }
+      errorMsg.classList.add('hidden');
+
+      const data = {};
+      fields.forEach(id => data[id] = getValue(id));
+      const brief = buildBrief(data);
+      output.value = brief;
+      localStorage.setItem('kickoffBrief', brief);
+      fields.forEach(id => localStorage.setItem(`kickoff_${id}`, data[id]));
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      if (!output.value) return;
+      await navigator.clipboard.writeText(output.value);
+      copyBtn.textContent = 'Copied';
+      setTimeout(() => copyBtn.textContent = 'Copy', 1200);
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!output.value) return;
+      const blob = new Blob([output.value], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'client-kickoff-brief.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      form.reset();
+      output.value = '';
+      errorMsg.classList.add('hidden');
+      localStorage.removeItem('kickoffBrief');
+      fields.forEach(id => localStorage.removeItem(`kickoff_${id}`));
+    });
+
+    loadFromStorage();
+  </script>
+</body>
+</html>
